@@ -1,0 +1,124 @@
+{
+  "gebietsschema": "en-US",
+  "datumsformat": { "month": "short", "day": "numeric", "year": "numeric" },
+  "sprachname": "English",
+  "kopf": {
+    "zumInhalt": "Skip to content",
+    "zurStartseite": "{name}, to the home page",
+    "hauptnavigation": "Main navigation",
+    "sprachwahl": "Language"
+  },
+  "navigation": { "artikel": "Articles", "schlagworte": "Tags", "suche": "Search" },
+  "thema": {
+    "name": "Dark theme",
+    "dunkel": "Switch to the dark theme",
+    "hell": "Switch to the light theme"
+  },
+  "pfadzeile": { "name": "Path", "start": "Home" },
+  "fuss": {
+    "uebersicht": "Overview",
+    "schlagworte": "Tags",
+    "abonnieren": "Subscribe",
+    "feedHinweis": "Feed for any feed reader: new articles arrive on their own",
+    "feed": "Feed (RSS)",
+    "fassung": "Version {fassung}"
+  },
+  "liste": {
+    "artikel": "Articles",
+    "anzahl": { "one": "{n} article", "other": "{n} articles" },
+    "entwurf": "Draft",
+    "neu": "New",
+    "neuHinweis": "New since your last visit",
+    "lesezeit": "{n} min",
+    "nachtraegeHinweis": "Updates: corrections and additions since publication",
+    "nachtraege": { "one": "{n} update", "other": "{n} updates" }
+  },
+  "start": {
+    "pfad": "Articles",
+    "zuletzt": "Last updated",
+    "alle": "All articles",
+    "leer": "No articles published yet."
+  },
+  "artikel": {
+    "pfad": "Articles",
+    "entwurf": "Draft, not published · {art}",
+    "von": "by {autor}",
+    "lesezeit": "{n} min read",
+    "nachtraegeZuletzt": { "one": "{n} update, latest {datum}", "other": "{n} updates, latest {datum}" },
+    "kiBild": "AI image",
+    "frage": "The question",
+    "nachtraege": "Updates",
+    "betrifft": "concerns: {abschnitt}",
+    "inhalt": "Contents",
+    "kapitel": { "one": "{n} chapter", "other": "{n} chapters" }
+  },
+  "autor": {
+    "etikett": "Author",
+    "mehr": "More about the author"
+  },
+  "vorlesen": {
+    "knopf": "Listen",
+    "umfang": "{minuten} min, {groesse} MB",
+    "leiste": "Read aloud",
+    "zurueck": "Previous section",
+    "abspielen": "Play",
+    "vor": "Next section",
+    "stelle": "Position in the recording",
+    "nurAbschnitt": "this section only",
+    "lautstaerke": "Volume",
+    "tempo": "Speed",
+    "mitlesen": "Follow along: the page follows the voice",
+    "beenden": "Stop reading aloud",
+    "abschnittHinweis": "Read only this section aloud",
+    "abschnittName": "Read only the section {abschnitt} aloud"
+  },
+  "suche": {
+    "titel": "Search",
+    "beschreibung": "Searches the title, summary, tags and text of all articles.",
+    "begriff": "Search term",
+    "beispiel": "e.g. Whisper or real time",
+    "ohneSkript": "Search needs JavaScript to be enabled.",
+    "indexFehlt": "The search index cannot be loaded right now. Please reload the page.",
+    "keineTreffer": "No results for \"{anfrage}\".",
+    "treffer": { "one": "{n} result", "other": "{n} results" },
+    "entwurf": "Draft"
+  },
+  "schlagworte": {
+    "titel": "Tags",
+    "beschreibung": "All articles by model, capability and device.",
+    "einleitung": "Every article has a type, such as basics, guide or measurement, and tags for its topic, model, capability or device.",
+    "keine": "None yet.",
+    "seitenTitel": "{wert} ({art})",
+    "seitenBeschreibung": "All articles tagged {wert} ({art}).",
+    "verweisHinweis": "{art}: all articles on {wert}"
+  },
+  "fehler": {
+    "titel": "Not found",
+    "ueberschrift": "This page does not exist",
+    "etikett": "Error 404",
+    "alleArtikel": "To all articles",
+    "suche": "Open search"
+  },
+  "artikelarten": {
+    "grundlagen": "Basics",
+    "erfahrung": "Experience",
+    "anleitung": "Guide",
+    "messung": "Measurement",
+    "vergleich": "Comparison"
+  },
+  "gliederung": {
+    "messung": ["Measurement setup", "Results", "Insight"],
+    "vergleich": ["Comparison setup", "Results", "Insight"]
+  },
+  "schlagwortarten": {
+    "art": { "name": "Article type", "mehrzahl": "Article types" },
+    "thema": { "name": "Topic", "mehrzahl": "Topics" },
+    "modell": { "name": "Model", "mehrzahl": "Models" },
+    "faehigkeit": { "name": "Capability", "mehrzahl": "Capabilities" },
+    "geraet": { "name": "Device", "mehrzahl": "Devices" }
+  },
+  "nachtragarten": {
+    "korrektur": "Correction",
+    "erweiterung": "Addition"
+  }
+}

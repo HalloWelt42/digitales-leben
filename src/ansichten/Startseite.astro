@@ -1,0 +1,63 @@
+---
+// Startseite einer Sprache: Titel mit Einleitung, Angaben zum Bestand und alle Artikel der Sprache nach Jahren
+import Grundgeruest from "../layouts/Grundgeruest.astro";
+import Seitenkopf from "../components/Seitenkopf.astro";
+import ArtikelListe from "../components/ArtikelListe.astro";
+import { alleArtikel, letzteAenderung } from "../lib/artikel";
+import { datumIso, datumText } from "../lib/datum";
+import { sprache as spracheVon, startGegenstuecke, type SprachCode } from "../lib/sprache";
+import { anzahl } from "../lib/text";
+
+interface Props {
+  sprache: SprachCode;
+}
+
+const { sprache } = Astro.props;
+const angaben = spracheVon(sprache);
+const w = angaben.woerter;
+const artikel = await alleArtikel(sprache);
+const zuletzt = artikel.map(letzteAenderung).sort((a, b) => b.getTime() - a.getTime())[0];
+---
+
+<Grundgeruest {sprache} gegenstuecke={startGegenstuecke()}>
+  <Seitenkopf {sprache} pfad={[{ name: w.start.pfad }]} titel={angaben.name} unterzeile={angaben.leitsatz} gross>
+    <p slot="einleitung">
+      {angaben.beschreibung}
+    </p>
+    <Fragment slot="angaben">
+      <span>{anzahl(w.gebietsschema, w.liste.anzahl, artikel.length)}</span>
+      {zuletzt && <span>{w.start.zuletzt} <time datetime={datumIso(zuletzt)}>{datumText(zuletzt, sprache)}</time></span>}
+    </Fragment>
+  </Seitenkopf>
+
+  <section class="abschnitt" aria-labelledby="alle">
+    <p class="etikett" id="alle">{w.start.alle}</p>
+    {
+      artikel.length > 0 ? (
+        <div class="liste">
+          <ArtikelListe {sprache} artikel={artikel} />
+        </div>
+      ) : (
+        <p class="leer">{w.start.leer}</p>
+      )
+    }
+  </section>
+</Grundgeruest>
+
+<style>
+  .abschnitt {
+    border-top: 0;
+    padding-top: 1.5rem;
+  }
+
+  .liste {
+    margin-top: 1rem;
+  }
+
+  .leer {
+    margin-top: 1rem;
+    padding-block: 2rem;
+    border-top: 2px solid var(--text-stark);
+    color: var(--text-leise);
+  }
+</style>

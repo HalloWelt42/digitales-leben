@@ -1,12 +1,16 @@
 // Vorlesung eines Artikels: eine MP3 und eine Beschreibung (public/vorlesen/<kennung>.json), die das
 // Vertonungswerkzeug der Vorschau schreibt. Jeder Abschnitt nennt den gesprochenen Block (Nummer aus
-// vorlesen-markieren.mjs, -1 für den Titel), seine Zeit in der Datei und einen Prüfwert seines Texts. Der Spieler zeigt
+// vorlesen-markieren.mjs, -1 für den Titel) oder bei einem Vorlesetext das stumme Element, seine Zeit in der Datei und
+// einen Prüfwert seines Texts (bei Vorlesetexten nur zur Kenntnis, ihr Text steht nicht auf der Seite). Der Spieler zeigt
 // sich nur, wenn alle Prüfwerte zum Text der Seite passen; ein geänderter Artikel verliert so seine alte Vorlesung,
 // bis sie neu gesprochen ist. Diese Datei läuft im Bau und im Browser; das Laden der Beschreibung steht im Spieler.
 
 export interface Abschnitt {
-  /** Nummer des Blocks im Artikel, -1 für den Titel */
-  n: number;
+  /** Nummer des Blocks im Artikel, -1 für den Titel; fehlt bei einem Vorlesetext */
+  n?: number;
+  /** Vorlesetext der Redaktion: Nummer des stummen Elements (data-vorlesen-stumm), nach dem er klingt. Der Text steht
+   *  nicht auf der Seite; beim Mitlesen ist das Element hervorgehoben. */
+  element?: number;
   /** Beginn und Ende in Sekunden */
   start: number;
   ende: number;

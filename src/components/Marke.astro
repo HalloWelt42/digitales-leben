@@ -1,10 +1,16 @@
 ---
-// Wortmarke der Seite: Symbol und Name in Festbreitenschrift
-import { pfad } from "../lib/pfad";
-import { SEITE } from "../lib/seite";
+// Wortmarke der Seite: Symbol und Name in Festbreitenschrift, in der Fassung der Sprache; führt zu ihrer Startseite
+import { fuellen } from "../lib/text";
+import { sprache as spracheVon, startPfad, type SprachCode } from "../lib/sprache";
+
+interface Props {
+  sprache: SprachCode;
+}
+
+const angaben = spracheVon(Astro.props.sprache);
 ---
 
-<a class="marke" href={pfad("/")} aria-label={`${SEITE.name}, zur Startseite`}>
+<a class="marke" href={startPfad(angaben.code)} aria-label={fuellen(angaben.woerter.kopf.zurStartseite, { name: angaben.name })}>
   <svg viewBox="0 0 512 512" aria-hidden="true">
     <rect x="132" y="262" width="60" height="122" rx="8" class="balken" />
     <rect x="226" y="186" width="60" height="198" rx="8" class="balken" />
@@ -12,7 +18,7 @@ import { SEITE } from "../lib/seite";
     <rect x="108" y="384" width="296" height="18" rx="9" class="grundlinie" />
     <circle cx="350" cy="136" r="34" class="punkt" />
   </svg>
-  <span>{SEITE.marke.stark}<span class="leise">{SEITE.marke.leise}</span></span>
+  <span>{angaben.marke.stark}<span class="leise">{angaben.marke.leise}</span></span>
 </a>
 
 <style>

@@ -1,5 +1,8 @@
 // Angaben zur Seite an einem Ort: Name, Beschreibung, Hauptnavigation, Farben für Browser und Startbildschirm.
 // Die Farben entsprechen dem Grund der beiden Themen in styles/grund.css (--grund); welches gilt, regelt lib/thema.ts.
+// Name, Marke, Leitsatz und Beschreibung gelten für die Hauptsprache (sprache); weitere Sprachen bringen ihre eigenen
+// mit (lib/sprache.ts).
+import type { Woerter } from "./sprache";
 
 export const SEITE = {
   name: "Digitales Leben",
@@ -15,13 +18,15 @@ export const SEITE = {
   farbe: { dunkel: "#1d1b18", hell: "#faf8f4" },
 } as const;
 
+// Der Name eines Eintrags steht je Sprache in der Wörterdatei unter navigation.<schluessel>; der Weg gilt in jeder
+// Sprache (lib/sprache.ts, sprachPfad).
 export interface NavigationsEintrag {
-  name: string;
+  schluessel: keyof Woerter["navigation"];
   weg: string;
 }
 
 export const NAVIGATION: NavigationsEintrag[] = [
-  { name: "Artikel", weg: "/" },
-  { name: "Schlagworte", weg: "/schlagworte/" },
-  { name: "Suche", weg: "/suche/" },
+  { schluessel: "artikel", weg: "/" },
+  { schluessel: "schlagworte", weg: "/schlagworte/" },
+  { schluessel: "suche", weg: "/suche/" },
 ];

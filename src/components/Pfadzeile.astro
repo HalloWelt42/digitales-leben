@@ -1,7 +1,7 @@
 ---
 // Pfadzeile über dem Seitentitel: Start / Bereich / Seite, in Großbuchstaben und Festbreitenschrift.
-// Der letzte Teil ist die aktuelle Seite und trägt keinen Verweis.
-import { pfad } from "../lib/pfad";
+// Der letzte Teil ist die aktuelle Seite und trägt keinen Verweis. Die Wege gelten innerhalb der Sprache der Seite.
+import { sprachPfad, woerter, type SprachCode } from "../lib/sprache";
 
 export interface PfadTeil {
   name: string;
@@ -9,18 +9,21 @@ export interface PfadTeil {
 }
 
 interface Props {
+  sprache: SprachCode;
   teile: PfadTeil[];
 }
 
-const teile: PfadTeil[] = [{ name: "Start", weg: "/" }, ...Astro.props.teile];
+const { sprache } = Astro.props;
+const w = woerter(sprache).pfadzeile;
+const teile: PfadTeil[] = [{ name: w.start, weg: "/" }, ...Astro.props.teile];
 ---
 
-<nav class="pfadzeile" aria-label="Pfad">
+<nav class="pfadzeile" aria-label={w.name}>
   <ol>
     {
       teile.map((t, i) => (
         <li>
-          {t.weg && i < teile.length - 1 ? <a href={pfad(t.weg)}>{t.name}</a> : <span aria-current="page">{t.name}</span>}
+          {t.weg && i < teile.length - 1 ? <a href={sprachPfad(sprache, t.weg)}>{t.name}</a> : <span aria-current="page">{t.name}</span>}
         </li>
       ))
     }

@@ -1,0 +1,46 @@
+---
+// Eine feste Seite (src/content/seiten) unter /<kennung>/ ihrer Sprache, etwa die Autorenseite /autor/ und /en/autor/.
+import { render } from "astro:content";
+import Titelbild from "../components/Titelbild.astro";
+import Grundgeruest from "../layouts/Grundgeruest.astro";
+import Seitenkopf from "../components/Seitenkopf.astro";
+import { AUTOR, seitenGegenstuecke, seitenKennung, seitenSprache, seitenTon, seitenTonDa, type Seite } from "../lib/seiten";
+import Vorlesen from "../components/Vorlesen.astro";
+import { SEITE } from "../lib/seite";
+
+interface Props {
+  seite: Seite;
+}
+
+const { seite } = Astro.props;
+const sprache = seitenSprache(seite);
+const { Content } = await render(seite);
+const unterzeile = seitenKennung(seite) === AUTOR ? SEITE.autor : undefined;
+---
+
+<Grundgeruest {sprache} gegenstuecke={await seitenGegenstuecke(seite)} titel={seite.data.titel} beschreibung={seite.data.beschreibung ?? seite.data.kurzprofil} bild={seite.data.bild} bildtext={seite.data.bildtext}>
+  {
+    seitenTonDa(seite) ? (
+      <Seitenkopf {sprache} pfad={[{ name: seite.data.titel }]} titel={seite.data.titel} {unterzeile}>
+        <Fragment slot="angaben"><Vorlesen {sprache} kennung={seitenTon(seite)} titel={seite.data.titel} /></Fragment>
+      </Seitenkopf>
+    ) : (
+      <Seitenkopf {sprache} pfad={[{ name: seite.data.titel }]} titel={seite.data.titel} {unterzeile} />
+    )
+  }
+  <div class="inhalt feste-seite">
+    {seite.data.bild && <Titelbild class="artikelbild" bild={seite.data.bild} bildhell={seite.data.bildhell} alt={seite.data.bildtext ?? ""}
+                                   althell={seite.data.bildtexthell} breiten={[720, 1080]} volleBreite sizes="(min-width: 900px) 46rem, 100vw" loading="eager" />}
+    <Content />
+  </div>
+</Grundgeruest>
+
+<style>
+  .feste-seite {
+    padding-block: 2.5rem var(--abstand-gross);
+  }
+
+  .feste-seite :global(h2:first-child) {
+    margin-top: 0;
+  }
+</style>

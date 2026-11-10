@@ -1,16 +1,21 @@
 ---
-// Liste von Artikeln, auf Wunsch nach Jahren gruppiert mit großer Jahreszahl links (ab mittlerer Breite).
-import { Image } from "astro:assets";
+// Liste von Artikeln einer Sprache, auf Wunsch nach Jahren gruppiert mit großer Jahreszahl links (ab mittlerer Breite).
 import Schlagworte from "./Schlagworte.astro";
+import Titelbild from "./Titelbild.astro";
 import { artikelPfad, istEntwurf, lesezeit, nachtraege, type Artikel } from "../lib/artikel";
 import { datumIso, datumText } from "../lib/datum";
+import { woerter, type SprachCode } from "../lib/sprache";
+import { anzahl, fuellen } from "../lib/text";
 
 interface Props {
+  sprache: SprachCode;
   artikel: Artikel[];
   nachJahren?: boolean;
 }
 
-const { artikel, nachJahren = true } = Astro.props;
+const { sprache, artikel, nachJahren = true } = Astro.props;
+const w = woerter(sprache);
+const l = w.liste;
 
 const gruppen: { jahr: string | null; artikel: Artikel[] }[] = [];
 for (const a of artikel) {
@@ -24,11 +29,11 @@ for (const a of artikel) {
 <div class="liste">
   {
     gruppen.map((g) => (
-      <section class:list={["gruppe", { "mit-jahr": g.jahr }]} aria-label={g.jahr ?? "Artikel"}>
+      <section class:list={["gruppe", { "mit-jahr": g.jahr }]} aria-label={g.jahr ?? l.artikel}>
         {g.jahr && (
           <div class="jahr">
             <p class="zahl">{g.jahr}</p>
-            <p class="angabe">{g.artikel.length} Artikel</p>
+            <p class="angabe">{anzahl(w.gebietsschema, l.anzahl, g.artikel.length)}</p>
           </div>
         )}
         <ol>
@@ -37,7 +42,7 @@ for (const a of artikel) {
               <article class:list={{ "mit-bild": a.data.bild }}>
                 {a.data.bild && (
                   <a class="vorschau" href={artikelPfad(a)} tabindex="-1" aria-hidden="true">
-                    <Image src={a.data.bild} alt="" widths={[240, 480]} sizes="12rem" />
+                    <Titelbild bild={a.data.bild} bildhell={a.data.bildhell} alt="" breiten={[240, 480]} volleBreite={false} sizes="12rem" />
                   </a>
                 )}
                 <div class="text">
@@ -48,13 +53,13 @@ for (const a of artikel) {
                   <Schlagworte artikel={a} />
                 </div>
                 <p class="angabe daten">
-                  {istEntwurf(a) && <span class="entwurf">Entwurf</span>}
-                  <span class="neu" title="Neu seit deinem letzten Besuch">Neu</span>
-                  <time datetime={datumIso(a.data.datum)}>{datumText(a.data.datum)}</time>
-                  <span>{lesezeit(a)} Min</span>
+                  {istEntwurf(a) && <span class="entwurf">{l.entwurf}</span>}
+                  <span class="neu" title={l.neuHinweis}>{l.neu}</span>
+                  <time datetime={datumIso(a.data.datum)}>{datumText(a.data.datum, sprache)}</time>
+                  <span>{fuellen(l.lesezeit, { n: lesezeit(a) })}</span>
                   {a.data.nachtraege.length > 0 && (
-                    <span title="Nachträge: Korrekturen und Erweiterungen seit der Veröffentlichung">
-                      {nachtraege(a).length} {nachtraege(a).length === 1 ? "Nachtrag" : "Nachträge"}
+                    <span title={l.nachtraegeHinweis}>
+                      {anzahl(w.gebietsschema, l.nachtraege, nachtraege(a).length)}
                     </span>
                   )}
                 </p>

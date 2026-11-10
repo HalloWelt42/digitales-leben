@@ -1,6 +1,16 @@
 // Suche im Browser: lädt den statischen Suchindex, sucht beim Tippen und zeigt die Treffer mit markierten Fundstellen.
 // Der Suchbegriff steht in der Adresse (?q=...), damit eine Suche verlinkt und mit Zurück wiederholt werden kann.
+// Meldungen in der Sprache der Seite kommen mit dem Formular (data-texte, gesetzt in ansichten/Suche.astro).
 import { begriffe, suche, vergleichsform, type SuchEintrag } from "./suchindex";
+import { anzahl, fuellen, type Mehrzahl } from "../lib/text";
+
+export interface SuchTexte {
+  gebietsschema: string;
+  indexFehlt: string;
+  keineTreffer: string;
+  treffer: Mehrzahl;
+  entwurf: string;
+}
 
 const VERZOEGERUNG_MS = 120;
 
@@ -39,6 +49,7 @@ async function starte(formular: HTMLFormElement) {
   const liste = document.querySelector<HTMLOListElement>("[data-treffer]")!;
   const meldung = document.querySelector<HTMLElement>("[data-meldung]")!;
   const hinweis = meldung.textContent ?? "";
+  const texte = JSON.parse(formular.dataset.texte!) as SuchTexte;
 
   let index: SuchEintrag[] = [];
   try {
@@ -46,7 +57,7 @@ async function starte(formular: HTMLFormElement) {
     if (!antwort.ok) throw new Error(String(antwort.status));
     index = await antwort.json();
   } catch {
-    meldung.textContent = "Der Suchindex lässt sich gerade nicht laden. Bitte die Seite neu laden.";
+    meldung.textContent = texte.indexFehlt;
     return;
   }
 
@@ -64,11 +75,11 @@ async function starte(formular: HTMLFormElement) {
     }
     const gesucht = begriffe(anfrage);
     const treffer = suche(index, anfrage);
-    meldung.textContent = treffer.length === 0 ? `Keine Treffer für "${anfrage}".` : `${treffer.length} Treffer`;
+    meldung.textContent = treffer.length === 0 ? fuellen(texte.keineTreffer, { anfrage }) : anzahl(texte.gebietsschema, texte.treffer, treffer.length);
     for (const t of treffer) {
       const verweis = element("a", undefined, markiert(t.eintrag.titel, gesucht));
       verweis.href = t.eintrag.pfad;
-      const angaben = element("p", "angabe", t.eintrag.datum, ...(t.eintrag.entwurf ? [" · Entwurf"] : []),
+      const angaben = element("p", "angabe", t.eintrag.datum, ...(t.eintrag.entwurf ? [` · ${texte.entwurf}`] : []),
         ...(t.eintrag.schlagworte.length ? [` · ${t.eintrag.schlagworte.join(", ")}`] : []));
       liste.append(element("li", undefined, element("h2", undefined, verweis), element("p", "auszug", markiert(t.auszug, gesucht)), angaben));
     }

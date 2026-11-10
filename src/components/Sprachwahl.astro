@@ -1,0 +1,79 @@
+---
+// Sprachschalter in der Kopfleiste (DE / EN): schlichte Verweise, ohne Umleitung und ohne etwas zu merken. Jede Sprache
+// zeigt auf ihr Ziel (das Gegenstück dieser Seite); ohne Ziel zeigt die aktive auf die Seite selbst, jede andere auf
+// ihre Startseite. Gibt es nur eine Sprache, erscheint der Schalter nicht.
+import { SPRACHEN, startPfad, woerter, type Gegenstuecke, type SprachCode } from "../lib/sprache";
+
+interface Props {
+  sprache: SprachCode;
+  ziele?: Gegenstuecke;
+}
+
+const { sprache, ziele } = Astro.props;
+const verweise = SPRACHEN.map((s) => ({
+  code: s.code,
+  name: s.woerter.sprachname,
+  aktiv: s.code === sprache,
+  href: ziele?.[s.code] ?? (s.code === sprache ? Astro.url.pathname : startPfad(s.code)),
+}));
+---
+
+{
+  verweise.length > 1 && (
+    <nav class="sprachwahl" aria-label={woerter(sprache).kopf.sprachwahl}>
+      {verweise.map((v, i) => (
+        <>
+          {i > 0 && <span class="trenner" aria-hidden="true">/</span>}
+          <a href={v.href} hreflang={v.code} lang={v.code} title={v.name} aria-current={v.aktiv ? "true" : undefined}>
+            {v.code.toUpperCase()}
+          </a>
+        </>
+      ))}
+    </nav>
+  )
+}
+
+<style>
+  .sprachwahl {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    font-family: var(--schrift-mono);
+    font-size: var(--groesse-klein);
+    font-weight: 500;
+    letter-spacing: var(--sperrung);
+    text-transform: uppercase;
+  }
+
+  a {
+    display: inline-block;
+    padding: 0.35rem 0.3rem;
+    border-bottom: 2px solid transparent;
+    color: var(--text-leise);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--text-stark);
+  }
+
+  a[aria-current] {
+    border-bottom-color: var(--akzent);
+    color: var(--text-stark);
+  }
+
+  .trenner {
+    color: var(--linie);
+  }
+
+  /* Telefon: neben Wortmarke und Themaschalter in einer Zeile, darum enger */
+  @media (max-width: 559px) {
+    .sprachwahl {
+      gap: 0;
+    }
+
+    a {
+      padding-inline: 0.15rem;
+    }
+  }
+</style>

@@ -1,19 +1,25 @@
 ---
 // Kasten "Autor" unter jedem Artikel: Name (die Marke, nie ein echter Name), Kurzprofil aus der Autorenseite und der
-// Weg dorthin. Ohne Autorenseite (src/content/seiten/autor.md) erscheint er nicht.
+// Weg dorthin. Ohne Autorenseite in der Sprache des Artikels (src/content/seiten) erscheint er nicht.
 import { autorSeite, seitenPfad } from "../lib/seiten";
 import { SEITE } from "../lib/seite";
+import { woerter, type SprachCode } from "../lib/sprache";
 
-const seite = await autorSeite();
+interface Props {
+  sprache: SprachCode;
+}
+
+const seite = await autorSeite(Astro.props.sprache);
+const w = woerter(Astro.props.sprache).autor;
 ---
 
 {
   seite?.data.kurzprofil && (
     <aside class="autor" aria-labelledby="autor-name">
-      <p class="etikett">Autor</p>
+      <p class="etikett">{w.etikett}</p>
       <p class="name" id="autor-name">{SEITE.autor}</p>
       <p class="profil">{seite.data.kurzprofil}</p>
-      <a href={seitenPfad(seite)}>Mehr über den Autor</a>
+      <a href={seitenPfad(seite)}>{w.mehr}</a>
     </aside>
   )
 }

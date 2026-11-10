@@ -1,0 +1,45 @@
+---
+// Titelbild eines Artikels (Angabe bild) mit seiner hellen Variante (Angabe bildhell, RED-5). Gibt es die helle, wechselt
+// das Bild mit dem Thema (styles/grund.css: titelbild-hell, titelbild-dunkel); ohne sie gilt das dunkle in beiden. Zuerst
+// lädt nur das sichtbare (lazy); ist die Seite geladen, holt sie das andere in Ruhe nach, damit der Themaschalter nicht
+// erst eine leere Fläche zeigt. Das Vorschaubild für soziale Netze bleibt das dunkle (layouts/Grundgeruest).
+// Bei festen Seiten darf die helle Szene anders sein (RED-24, Autorenbild mit Sonne statt Regen): dann hat sie einen
+// eigenen Bildtext (althell); ohne ihn gilt der des dunklen.
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  bild: ImageMetadata;
+  bildhell?: ImageMetadata;
+  alt: string;
+  althell?: string;
+  breiten: number[];
+  sizes: string;
+  volleBreite?: boolean;             // zusätzlich die Breite der Datei selbst
+  class?: string;
+  loading?: "eager" | "lazy";
+}
+
+const { bild, bildhell, alt, althell, breiten, sizes, volleBreite = false, class: klasse, loading = "lazy" } = Astro.props;
+const widths = (b: ImageMetadata) => [...breiten.filter((w) => w < b.width), ...(volleBreite ? [b.width] : [])];
+---
+
+{
+  bildhell ? (
+    <>
+      <Image class:list={[klasse, "titelbild-dunkel", "mit-hell"]} src={bild} {alt} widths={widths(bild)} {sizes} loading="lazy" />
+      <Image class:list={[klasse, "titelbild-hell"]} src={bildhell} alt={althell ?? alt} widths={widths(bildhell)} {sizes} loading="lazy" />
+    </>
+  ) : (
+    <Image class={klasse} src={bild} {alt} widths={widths(bild)} {sizes} {loading} />
+  )
+}
+
+<script>
+  // nach dem Laden der Seite die jeweils andere Fassung nachholen (ein Bild mit loading=eager lädt auch unsichtbar)
+  const nachholen = () =>
+    document.querySelectorAll<HTMLImageElement>("img.titelbild-hell, img.titelbild-dunkel.mit-hell").forEach((i) => (i.loading = "eager"));
+  const spaeter = () => ("requestIdleCallback" in window ? requestIdleCallback(nachholen) : setTimeout(nachholen, 1500));
+  if (document.readyState === "complete") spaeter();
+  else addEventListener("load", spaeter, { once: true });
+</script>

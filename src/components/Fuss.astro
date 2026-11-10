@@ -1,42 +1,52 @@
 ---
-// Fuß jeder Seite: Wortmarke mit Beschreibung, Übersicht, Schlagwort-Arten und die Fassung aus version.json
+// Fuß jeder Seite: Wortmarke mit Beschreibung, Übersicht, Schlagwort-Arten und die Fassung aus version.json, alles in
+// der Sprache der Seite
 import Marke from "./Marke.astro";
-import { NAVIGATION, SEITE } from "../lib/seite";
+import { NAVIGATION } from "../lib/seite";
 import { SCHLAGWORT_ARTEN } from "../lib/aufbau";
 import { FASSUNG } from "../lib/fassung";
-import { pfad } from "../lib/pfad";
+import { fuellen } from "../lib/text";
+import { sprache as spracheVon, sprachPfad, type SprachCode } from "../lib/sprache";
 import rss from "@fortawesome/fontawesome-free/svgs/solid/rss.svg?raw";
+
+interface Props {
+  sprache: SprachCode;
+}
+
+const { sprache } = Astro.props;
+const angaben = spracheVon(sprache);
+const w = angaben.woerter;
 ---
 
 <footer class="fuss">
   <div class="rahmen rahmen-linien">
     <div class="spalten">
       <div class="ueber">
-        <Marke />
-        <p>{SEITE.beschreibung}</p>
+        <Marke {sprache} />
+        <p>{angaben.beschreibung}</p>
       </div>
-      <nav aria-label="Übersicht">
-        <p class="etikett">Übersicht</p>
-        <ul>{NAVIGATION.map((e) => <li><a href={pfad(e.weg)}>{e.name}</a></li>)}</ul>
+      <nav aria-label={w.fuss.uebersicht}>
+        <p class="etikett">{w.fuss.uebersicht}</p>
+        <ul>{NAVIGATION.map((e) => <li><a href={sprachPfad(sprache, e.weg)}>{w.navigation[e.schluessel]}</a></li>)}</ul>
       </nav>
-      <nav aria-label="Schlagworte">
-        <p class="etikett">Schlagworte</p>
+      <nav aria-label={w.fuss.schlagworte}>
+        <p class="etikett">{w.fuss.schlagworte}</p>
         <ul>
-          {SCHLAGWORT_ARTEN.map((a) => <li><a href={pfad(`/schlagworte/#${a.schluessel}`)}>{a.mehrzahl}</a></li>)}
+          {SCHLAGWORT_ARTEN.map((a) => <li><a href={sprachPfad(sprache, `/schlagworte/#${a.schluessel}`)}>{w.schlagwortarten[a.schluessel].mehrzahl}</a></li>)}
         </ul>
       </nav>
-      <nav aria-label="Abonnieren">
-        <p class="etikett">Abonnieren</p>
+      <nav aria-label={w.fuss.abonnieren}>
+        <p class="etikett">{w.fuss.abonnieren}</p>
         <ul>
           <li>
-            <a class="mit-symbol" href={pfad("/feed.xml")} title="Feed für jeden Feedleser: neue Artikel kommen von selbst">
-              <span class="symbol" set:html={rss} />Feed (RSS)
+            <a class="mit-symbol" href={sprachPfad(sprache, "/feed.xml")} title={w.fuss.feedHinweis}>
+              <span class="symbol" set:html={rss} />{w.fuss.feed}
             </a>
           </li>
         </ul>
       </nav>
     </div>
-    <p class="angabe angabe-gross unten">Fassung {FASSUNG}</p>
+    <p class="angabe angabe-gross unten">{fuellen(w.fuss.fassung, { fassung: FASSUNG })}</p>
   </div>
 </footer>
 

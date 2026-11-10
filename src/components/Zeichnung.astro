@@ -5,7 +5,10 @@
 //   import Zeichnung from "../../components/Zeichnung.astro";
 //   import glas from "./<name>-glas.webp";
 //   <Zeichnung bild={glas} text="Was die Zeichnung zeigt" />
-// Mit `ki` (von der Redaktion gesetzt, wenn die Zeichnung eine KI-Erzeugung ist) steht darunter die Kennung KI-Bild.
+// Mit `ki` (von der Redaktion gesetzt, wenn die Zeichnung eine KI-Erzeugung ist) steht darunter die Kennung KI-Bild,
+// in der Sprache der Seite (aus ihrem Pfad, denn der Artikeltext reicht keine Angaben der Seite weiter).
+// Der Bau legt jede Zeichnung in eine Hülle mit ihrer Nummer unter den stummen Elementen (vorlesen-markieren.mjs).
+import { spracheVonPfad, woerter } from "../lib/sprache";
 
 interface Props {
   bild: ImageMetadata;
@@ -14,12 +17,13 @@ interface Props {
 }
 
 const { bild, text, ki = false } = Astro.props;
+const kiBild = woerter(spracheVonPfad(Astro.url.pathname)).artikel.kiBild;
 ---
 
 {ki ? (
   <span class="zeichnung-rahmen">
     <span class="zeichnung" role="img" aria-label={text} style={`--maske: url("${bild.src}")`}></span>
-    <span class="ki-kennung">KI-Bild</span>
+    <span class="ki-kennung">{kiBild}</span>
   </span>
 ) : (
   <span class="zeichnung" role="img" aria-label={text} style={`--maske: url("${bild.src}")`}></span>
@@ -34,6 +38,12 @@ const { bild, text, ki = false } = Astro.props;
     background-color: var(--akzent);
     -webkit-mask: var(--maske) center / contain no-repeat;
     mask: var(--maske) center / contain no-repeat;
+  }
+
+  /* beim Vorlesen ihres Vorlesetexts: die Maske schneidet jeden Rahmen ab, darum wechselt die Linie die Farbe */
+  .zeichnung:global(.vorlesen-aktiv) {
+    background-color: var(--text);
+    box-shadow: none;
   }
 
   /* mit Kennung trägt der Rahmen Breite und Lage, die Zeichnung füllt ihn */

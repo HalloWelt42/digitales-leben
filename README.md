@@ -21,6 +21,21 @@ Entwürfe entstehen außerhalb des Repos und kommen erst nach der Abnahme hierhe
   (optional mit `abschnitt`, der Kennung einer Zwischenüberschrift). Sie bleiben sichtbar, statt den Text still zu
   ändern.
 
+## Sprachen
+
+Deutsch ist die Hauptsprache und behält seine Adressen. Jede weitere Sprache liegt unter `/<code>/` (Startseite,
+Artikel, Schlagworte, Suche mit eigenem Suchindex, Feed, Autorenseite) und zeigt nur ihre Artikel.
+
+- Eine weitere Sprache braucht `src/content/sprachen/<code>.json` (Name, Wortmarke, Leitsatz, Beschreibung; schreibt
+  die Redaktion beim Bau) und die Wörterdatei `src/woerter/<code>.json`. Alle Texte der Oberfläche stehen in den
+  Wörterdateien; `de.json` ist die Vorlage, fehlt eine Datei oder ein Schlüssel, bricht der Bau ab.
+- Eine Übersetzung liegt neben dem Original in `src/content/artikel/` und trägt `sprache: <code>` und
+  `original: "<kennung des Originals>"`. Messung und Vergleich gliedern sich mit den Überschriften der Wörterdatei
+  ihrer Sprache (`gliederung`).
+- Feste Seiten einer weiteren Sprache liegen in `src/content/seiten/<code>/`, etwa `en/autor.md`.
+- Ohne Sprachdatei gibt es nur Deutsch und keinen Sprachschalter. Mit ihr steht der Schalter im Kopf, auf Artikeln mit
+  Übersetzung führt er zum Gegenstück, sonst zur Startseite der anderen Sprache.
+
 ## Befehle
 
 ```bash

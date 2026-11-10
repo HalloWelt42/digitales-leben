@@ -1,0 +1,11 @@
+---
+// Startseite jeder weiteren Sprache unter /<code>/ (Inhalt: ansichten/Startseite.astro)
+import Startseite from "../../ansichten/Startseite.astro";
+import { weitereSprachenPfade } from "../../lib/sprache";
+
+export function getStaticPaths() {
+  return weitereSprachenPfade();
+}
+---
+
+<Startseite sprache={Astro.params.sprache!} />

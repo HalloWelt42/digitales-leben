@@ -1,0 +1,41 @@
+---
+// Alle Artikel einer Sprache zu einem Schlagwort, etwa /schlagworte/modell/<kennung>/
+import Grundgeruest from "../layouts/Grundgeruest.astro";
+import Seitenkopf from "../components/Seitenkopf.astro";
+import ArtikelListe from "../components/ArtikelListe.astro";
+import type { Schlagwort } from "../lib/artikel";
+import { woerter, type SprachCode } from "../lib/sprache";
+import { anzahl, fuellen } from "../lib/text";
+
+interface Props {
+  sprache: SprachCode;
+  schlagwort: Schlagwort;
+}
+
+const { sprache, schlagwort } = Astro.props;
+const w = woerter(sprache);
+const art = w.schlagwortarten[schlagwort.art];
+const werte = { wert: schlagwort.wert, art: art.name };
+---
+
+<Grundgeruest {sprache} titel={fuellen(w.schlagworte.seitenTitel, werte)} beschreibung={fuellen(w.schlagworte.seitenBeschreibung, werte)}>
+  <Seitenkopf
+    {sprache}
+    pfad={[{ name: w.schlagworte.titel, weg: "/schlagworte/" }, { name: art.mehrzahl, weg: `/schlagworte/#${schlagwort.art}` }, { name: schlagwort.wert }]}
+    titel={schlagwort.wert}
+    etikett={art.name}
+  >
+    <Fragment slot="angaben">
+      <span>{anzahl(w.gebietsschema, w.liste.anzahl, schlagwort.artikel.length)}</span>
+    </Fragment>
+  </Seitenkopf>
+  <div class="liste">
+    <ArtikelListe {sprache} artikel={schlagwort.artikel} nachJahren={false} />
+  </div>
+</Grundgeruest>
+
+<style>
+  .liste {
+    padding-bottom: var(--abstand-gross);
+  }
+</style>

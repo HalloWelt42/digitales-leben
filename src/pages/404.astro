@@ -1,15 +1,18 @@
 ---
-// Seite für Adressen, die es nicht gibt
+// Seite für Adressen, die es nicht gibt; eine für alle Sprachen, in der Hauptsprache
 import Grundgeruest from "../layouts/Grundgeruest.astro";
 import Seitenkopf from "../components/Seitenkopf.astro";
-import { pfad } from "../lib/pfad";
+import { HAUPTSPRACHE, sprachPfad, startGegenstuecke, woerter } from "../lib/sprache";
+
+const sprache = HAUPTSPRACHE;
+const w = woerter(sprache).fehler;
 ---
 
-<Grundgeruest titel="Nicht gefunden">
-  <Seitenkopf pfad={[{ name: "Nicht gefunden" }]} titel="Diese Seite gibt es nicht" etikett="Fehler 404" />
+<Grundgeruest {sprache} sprachziele={startGegenstuecke()} titel={w.titel}>
+  <Seitenkopf {sprache} pfad={[{ name: w.titel }]} titel={w.ueberschrift} etikett={w.etikett} />
   <div class="weiter">
-    <a class="knopf" href={pfad("/")}>Zu allen Artikeln</a>
-    <a href={pfad("/suche/")}>Suche öffnen</a>
+    <a class="knopf" href={sprachPfad(sprache, "/")}>{w.alleArtikel}</a>
+    <a href={sprachPfad(sprache, "/suche/")}>{w.suche}</a>
   </div>
 </Grundgeruest>
 

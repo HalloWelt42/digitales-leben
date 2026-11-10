@@ -1,0 +1,19 @@
+---
+// Eine feste Seite einer weiteren Sprache (src/content/seiten/<code>/<kennung>.md) unter /<code>/<kennung>/, etwa
+// /en/autor/ (Inhalt: ansichten/FesteSeite.astro)
+import FesteSeite from "../../ansichten/FesteSeite.astro";
+import { festeSeitenPfade, type Seite } from "../../lib/seiten";
+import { WEITERE_SPRACHEN } from "../../lib/sprache";
+
+export async function getStaticPaths() {
+  const je = await Promise.all(WEITERE_SPRACHEN.map(async ({ code }) =>
+    (await festeSeitenPfade(code)).map((p) => ({ ...p, params: { ...p.params, sprache: code } }))));
+  return je.flat();
+}
+
+interface Props {
+  seite: Seite;
+}
+---
+
+<FesteSeite seite={Astro.props.seite} />

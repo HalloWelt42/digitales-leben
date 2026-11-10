@@ -1,44 +1,18 @@
 ---
-// Alle Artikel zu einem Schlagwort, etwa /schlagworte/modell/<kennung>/
-import Grundgeruest from "../../../layouts/Grundgeruest.astro";
-import Seitenkopf from "../../../components/Seitenkopf.astro";
-import ArtikelListe from "../../../components/ArtikelListe.astro";
-import { schlagwortArt } from "../../../lib/aufbau";
-import { alleArtikel, sammleSchlagworte, type Schlagwort } from "../../../lib/artikel";
+// Alle Artikel der Hauptsprache zu einem Schlagwort, etwa /schlagworte/modell/<kennung>/
+// (Inhalt: ansichten/SchlagwortSeite.astro)
+import SchlagwortSeite from "../../../ansichten/SchlagwortSeite.astro";
+import { schlagwortSeitenPfade, type Schlagwort } from "../../../lib/artikel";
+import { HAUPTSPRACHE, type SprachCode } from "../../../lib/sprache";
 
 export async function getStaticPaths() {
-  const gesammelt = sammleSchlagworte(await alleArtikel());
-  return [...gesammelt.values()].flat().map((schlagwort) => ({
-    params: { art: schlagwort.art, kennung: schlagwort.kennung },
-    props: { schlagwort },
-  }));
+  return schlagwortSeitenPfade(HAUPTSPRACHE);
 }
 
 interface Props {
+  sprache: SprachCode;
   schlagwort: Schlagwort;
 }
-
-const { schlagwort } = Astro.props;
-const art = schlagwortArt(schlagwort.art);
 ---
 
-<Grundgeruest titel={`${schlagwort.wert} (${art.name})`} beschreibung={`Alle Artikel mit dem Schlagwort ${schlagwort.wert} (${art.name}).`}>
-  <Seitenkopf
-    pfad={[{ name: "Schlagworte", weg: "/schlagworte/" }, { name: art.mehrzahl, weg: `/schlagworte/#${art.schluessel}` }, { name: schlagwort.wert }]}
-    titel={schlagwort.wert}
-    etikett={art.name}
-  >
-    <Fragment slot="angaben">
-      <span>{schlagwort.artikel.length} Artikel</span>
-    </Fragment>
-  </Seitenkopf>
-  <div class="liste">
-    <ArtikelListe artikel={schlagwort.artikel} nachJahren={false} />
-  </div>
-</Grundgeruest>
-
-<style>
-  .liste {
-    padding-bottom: var(--abstand-gross);
-  }
-</style>
+<SchlagwortSeite {...Astro.props} />

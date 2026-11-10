@@ -1,0 +1,11 @@
+---
+// Suche jeder weiteren Sprache unter /<code>/suche/ (Inhalt: ansichten/Suche.astro)
+import Suche from "../../ansichten/Suche.astro";
+import { weitereSprachenPfade } from "../../lib/sprache";
+
+export function getStaticPaths() {
+  return weitereSprachenPfade();
+}
+---
+
+<Suche sprache={Astro.params.sprache!} />

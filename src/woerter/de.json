@@ -1,0 +1,124 @@
+{
+  "gebietsschema": "de-DE",
+  "datumsformat": { "day": "2-digit", "month": "2-digit", "year": "numeric" },
+  "sprachname": "Deutsch",
+  "kopf": {
+    "zumInhalt": "Zum Inhalt",
+    "zurStartseite": "{name}, zur Startseite",
+    "hauptnavigation": "Hauptnavigation",
+    "sprachwahl": "Sprache"
+  },
+  "navigation": { "artikel": "Artikel", "schlagworte": "Schlagworte", "suche": "Suche" },
+  "thema": {
+    "name": "Dunkles Thema",
+    "dunkel": "Dunkles Thema einschalten",
+    "hell": "Helles Thema einschalten"
+  },
+  "pfadzeile": { "name": "Pfad", "start": "Start" },
+  "fuss": {
+    "uebersicht": "Übersicht",
+    "schlagworte": "Schlagworte",
+    "abonnieren": "Abonnieren",
+    "feedHinweis": "Feed für jeden Feedleser: neue Artikel kommen von selbst",
+    "feed": "Feed (RSS)",
+    "fassung": "Fassung {fassung}"
+  },
+  "liste": {
+    "artikel": "Artikel",
+    "anzahl": { "one": "{n} Artikel", "other": "{n} Artikel" },
+    "entwurf": "Entwurf",
+    "neu": "Neu",
+    "neuHinweis": "Neu seit deinem letzten Besuch",
+    "lesezeit": "{n} Min",
+    "nachtraegeHinweis": "Nachträge: Korrekturen und Erweiterungen seit der Veröffentlichung",
+    "nachtraege": { "one": "{n} Nachtrag", "other": "{n} Nachträge" }
+  },
+  "start": {
+    "pfad": "Artikel",
+    "zuletzt": "Zuletzt am",
+    "alle": "Alle Artikel",
+    "leer": "Noch keine Artikel veröffentlicht."
+  },
+  "artikel": {
+    "pfad": "Artikel",
+    "entwurf": "Entwurf, nicht veröffentlicht · {art}",
+    "von": "von {autor}",
+    "lesezeit": "{n} Min Lesezeit",
+    "nachtraegeZuletzt": { "one": "{n} Nachtrag, zuletzt {datum}", "other": "{n} Nachträge, zuletzt {datum}" },
+    "kiBild": "KI-Bild",
+    "frage": "Die Frage",
+    "nachtraege": "Nachträge",
+    "betrifft": "betrifft: {abschnitt}",
+    "inhalt": "Inhalt",
+    "kapitel": { "one": "{n} Kapitel", "other": "{n} Kapitel" }
+  },
+  "autor": {
+    "etikett": "Autor",
+    "mehr": "Mehr über den Autor"
+  },
+  "vorlesen": {
+    "knopf": "Vorlesen",
+    "umfang": "{minuten} Min, {groesse} MB",
+    "leiste": "Vorlesen",
+    "zurueck": "Abschnitt zurück",
+    "abspielen": "Abspielen",
+    "vor": "Nächster Abschnitt",
+    "stelle": "Stelle in der Vorlesung",
+    "nurAbschnitt": "nur dieser Abschnitt",
+    "lautstaerke": "Lautstärke",
+    "tempo": "Tempo",
+    "mitlesen": "Mitlesen: die Seite folgt der Stimme",
+    "beenden": "Vorlesen beenden",
+    "abschnittHinweis": "Nur diesen Abschnitt vorlesen",
+    "abschnittName": "Nur den Abschnitt {abschnitt} vorlesen"
+  },
+  "suche": {
+    "titel": "Suche",
+    "beschreibung": "Durchsucht Titel, Zusammenfassung, Schlagworte und Text aller Artikel.",
+    "begriff": "Suchbegriff",
+    "beispiel": "etwa Whisper oder Echtzeit",
+    "ohneSkript": "Die Suche braucht eingeschaltetes JavaScript.",
+    "indexFehlt": "Der Suchindex lässt sich gerade nicht laden. Bitte die Seite neu laden.",
+    "keineTreffer": "Keine Treffer für \"{anfrage}\".",
+    "treffer": { "one": "{n} Treffer", "other": "{n} Treffer" },
+    "entwurf": "Entwurf"
+  },
+  "schlagworte": {
+    "titel": "Schlagworte",
+    "beschreibung": "Alle Artikel nach Modell, Fähigkeit und Gerät.",
+    "einleitung": "Jeder Artikel hat eine Art, etwa Grundlagen, Anleitung oder Messung, und Schlagworte zum Thema, zum Modell, zur Fähigkeit oder zum Gerät.",
+    "keine": "Noch keine.",
+    "seitenTitel": "{wert} ({art})",
+    "seitenBeschreibung": "Alle Artikel mit dem Schlagwort {wert} ({art}).",
+    "verweisHinweis": "{art}: alle Artikel zu {wert}"
+  },
+  "fehler": {
+    "titel": "Nicht gefunden",
+    "ueberschrift": "Diese Seite gibt es nicht",
+    "etikett": "Fehler 404",
+    "alleArtikel": "Zu allen Artikeln",
+    "suche": "Suche öffnen"
+  },
+  "artikelarten": {
+    "grundlagen": "Grundlagen",
+    "erfahrung": "Erfahrung",
+    "anleitung": "Anleitung",
+    "messung": "Messung",
+    "vergleich": "Vergleich"
+  },
+  "gliederung": {
+    "messung": ["Aufbau der Messung", "Ergebnisse", "Erkenntnis"],
+    "vergleich": ["Aufbau des Vergleichs", "Ergebnisse", "Erkenntnis"]
+  },
+  "schlagwortarten": {
+    "art": { "name": "Artikelart", "mehrzahl": "Artikelarten" },
+    "thema": { "name": "Thema", "mehrzahl": "Themen" },
+    "modell": { "name": "Modell", "mehrzahl": "Modelle" },
+    "faehigkeit": { "name": "Fähigkeit", "mehrzahl": "Fähigkeiten" },
+    "geraet": { "name": "Gerät", "mehrzahl": "Geräte" }
+  },
+  "nachtragarten": {
+    "korrektur": "Korrektur",
+    "erweiterung": "Erweiterung"
+  }
+}

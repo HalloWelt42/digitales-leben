@@ -4,6 +4,11 @@
 
 /** Attribut mit der laufenden Nummer eines gesprochenen Blocks (0, 1, 2 ...) */
 export const VORLESEN_ATTRIBUT = "data-vorlesen";
+/** Attribut mit der laufenden Nummer eines stummen Elements der obersten Ebene (0, 1, 2 ...): Bild, Tabelle, Code oder
+ *  eingebettete Komponente. Die Redaktion hängt daran ihre Vorlesetexte, die nur im Ton stehen, nie auf der Seite. */
+export const VORLESEN_STUMM_ATTRIBUT = "data-vorlesen-stumm";
+/** Hülle um eine eingebettete Komponente, damit sie die Nummer tragen kann */
+export const VORLESEN_HUELLE = "vorlesen-element";
 /** Elemente, die samt Inhalt stumm bleiben: Tabellen, Code, Bilder, Beiwerk */
 export const VORLESEN_STUMM = ["table", "pre", "figure", "img", "picture", "svg", "aside", "nav", "script", "style"];
 /** Abschnitte, die stumm bleiben, erkannt am Text ihrer Überschrift (klein geschrieben) */

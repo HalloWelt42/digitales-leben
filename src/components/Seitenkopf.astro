@@ -2,8 +2,10 @@
 // Kopf einer Seite unter der Kopfleiste: Pfadzeile, großer Titel in Serifenschrift, rechts daneben eine Einleitung
 // (Platz "einleitung") und darunter eine Zeile mit Angaben (Platz "angaben").
 import Pfadzeile, { type PfadTeil } from "./Pfadzeile.astro";
+import type { SprachCode } from "../lib/sprache";
 
 interface Props {
+  sprache: SprachCode;
   pfad: PfadTeil[];
   titel: string;
   etikett?: string;
@@ -12,13 +14,13 @@ interface Props {
   gross?: boolean;
 }
 
-const { pfad, titel, etikett, unterzeile, gross = false } = Astro.props;
+const { sprache, pfad, titel, etikett, unterzeile, gross = false } = Astro.props;
 const mitEinleitung = Astro.slots.has("einleitung");
 const mitAngaben = Astro.slots.has("angaben");
 ---
 
 <header class:list={["seitenkopf", { "mit-einleitung": mitEinleitung }]}>
-  <Pfadzeile teile={pfad} />
+  <Pfadzeile {sprache} teile={pfad} />
   <div class="zeile">
     <div class="titel">
       {etikett && <p class="etikett">{etikett}</p>}

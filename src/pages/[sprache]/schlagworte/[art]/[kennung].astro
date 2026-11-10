@@ -1,0 +1,20 @@
+---
+// Alle Artikel einer weiteren Sprache zu einem Schlagwort, etwa /en/schlagworte/modell/<kennung>/
+// (Inhalt: ansichten/SchlagwortSeite.astro)
+import SchlagwortSeite from "../../../../ansichten/SchlagwortSeite.astro";
+import { schlagwortSeitenPfade, type Schlagwort } from "../../../../lib/artikel";
+import { WEITERE_SPRACHEN, type SprachCode } from "../../../../lib/sprache";
+
+export async function getStaticPaths() {
+  const je = await Promise.all(WEITERE_SPRACHEN.map(async ({ code }) =>
+    (await schlagwortSeitenPfade(code)).map((p) => ({ ...p, params: { ...p.params, sprache: code } }))));
+  return je.flat();
+}
+
+interface Props {
+  sprache: SprachCode;
+  schlagwort: Schlagwort;
+}
+---
+
+<SchlagwortSeite {...Astro.props} />

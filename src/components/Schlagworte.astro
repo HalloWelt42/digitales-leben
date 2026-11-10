@@ -1,13 +1,18 @@
 ---
-// Schlagworte eines Artikels als Verweise auf ihre Übersichtsseiten; die Art steht im Hinweis beim Überfahren.
+// Schlagworte eines Artikels als Verweise auf ihre Übersichtsseiten in seiner Sprache; die Art steht im Hinweis beim
+// Überfahren.
 import { SCHLAGWORT_ARTEN } from "../lib/aufbau";
 import { schlagwortPfad, schlagwortWerte, type Artikel } from "../lib/artikel";
+import { woerter } from "../lib/sprache";
+import { fuellen } from "../lib/text";
 
 interface Props {
   artikel: Artikel;
 }
 
 const { artikel } = Astro.props;
+const { sprache } = artikel.data;
+const w = woerter(sprache);
 const eintraege = SCHLAGWORT_ARTEN.flatMap((a) => schlagwortWerte(artikel, a.schluessel).map((wert) => ({ art: a, wert })));
 ---
 
@@ -16,7 +21,7 @@ const eintraege = SCHLAGWORT_ARTEN.flatMap((a) => schlagwortWerte(artikel, a.sch
     <ul class="schlagworte">
       {eintraege.map(({ art, wert }) => (
         <li>
-          <a href={schlagwortPfad(art.schluessel, wert)} title={`${art.name}: alle Artikel zu ${wert}`} data-art={art.schluessel}>
+          <a href={schlagwortPfad(sprache, art.schluessel, wert)} title={fuellen(w.schlagworte.verweisHinweis, { art: w.schlagwortarten[art.schluessel].name, wert })} data-art={art.schluessel}>
             {wert}
           </a>
         </li>

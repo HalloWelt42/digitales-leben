@@ -303,6 +303,18 @@ pre {
   margin-bottom: 2rem;
 }
 
+/* Artikelbild mit heller Variante (Angabe bildhell, components/Titelbild): je Thema genau eines; ohne gesetztes Thema
+   gilt hell wie die Vorgabe */
+:root:not([data-thema="dunkel"]) .titelbild-dunkel.mit-hell,
+:root[data-thema="dunkel"] .titelbild-hell {
+  display: none;
+}
+/* beide Bilder stehen nebeneinander im Fluss; das helle folgt dem verborgenen dunklen und bekäme sonst den Abstand
+   zwischen zwei Blöcken (.inhalt > * + *): es beginnt auf derselben Höhe wie das dunkle */
+.inhalt .titelbild-dunkel.mit-hell + .titelbild-hell {
+  margin-top: 0;
+}
+
 /* im Artikel steht das Bild in einem Rahmen, damit die Kennung KI-Bild direkt darunter sitzt (Angabe bildki) */
 .inhalt .artikelbild-rahmen {
   display: block;

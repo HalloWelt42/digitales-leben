@@ -1,0 +1,11 @@
+---
+// Übersicht der Schlagworte jeder weiteren Sprache (Inhalt: ansichten/SchlagwortUebersicht.astro)
+import SchlagwortUebersicht from "../../../ansichten/SchlagwortUebersicht.astro";
+import { weitereSprachenPfade } from "../../../lib/sprache";
+
+export function getStaticPaths() {
+  return weitereSprachenPfade();
+}
+---
+
+<SchlagwortUebersicht sprache={Astro.params.sprache!} />

@@ -1,8 +1,18 @@
 ---
-// Schalter zwischen hellem und dunklem Thema in der Kopfleiste; die Wahl merkt sich der Browser
+// Schalter zwischen hellem und dunklem Thema in der Kopfleiste; die Wahl merkt sich der Browser. Die Hinweise zum
+// Wechsel kommen in der Sprache der Seite mit (data-hinweise).
 import moon from "@fortawesome/fontawesome-free/svgs/solid/moon.svg?raw";
 import sun from "@fortawesome/fontawesome-free/svgs/solid/sun.svg?raw";
-import { SPEICHER_SCHLUESSEL, THEMA_FARBE } from "../lib/thema";
+import { SPEICHER_SCHLUESSEL, THEMA_FARBE, type Thema } from "../lib/thema";
+import { woerter, type SprachCode } from "../lib/sprache";
+
+interface Props {
+  sprache: SprachCode;
+}
+
+const w = woerter(Astro.props.sprache).thema;
+// Hinweis je Thema, das der Schalter einschaltet
+const hinweise: Record<Thema, string> = { hell: w.hell, dunkel: w.dunkel };
 ---
 
 <button
@@ -11,9 +21,10 @@ import { SPEICHER_SCHLUESSEL, THEMA_FARBE } from "../lib/thema";
   data-themaschalter
   data-schluessel={SPEICHER_SCHLUESSEL}
   data-farben={JSON.stringify(THEMA_FARBE)}
-  aria-label="Dunkles Thema"
+  data-hinweise={JSON.stringify(hinweise)}
+  aria-label={w.name}
   aria-pressed="false"
-  title="Dunkles Thema einschalten"
+  title={hinweise.dunkel}
 >
   <span class="symbol mond" set:html={moon} />
   <span class="symbol sonne" set:html={sun} />
@@ -27,8 +38,9 @@ import { SPEICHER_SCHLUESSEL, THEMA_FARBE } from "../lib/thema";
   function zeige(thema: Thema) {
     if (!schalter) return;
     const dunkel = thema === "dunkel";
+    const hinweise = JSON.parse(schalter.dataset.hinweise ?? "{}") as Record<Thema, string>;
     schalter.setAttribute("aria-pressed", String(dunkel));
-    schalter.title = dunkel ? "Helles Thema einschalten" : "Dunkles Thema einschalten";
+    schalter.title = hinweise[dunkel ? "hell" : "dunkel"];
   }
 
   function setze(thema: Thema) {

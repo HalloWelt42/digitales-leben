@@ -1,5 +1,7 @@
 ---
 // Gerüst jeder Seite: Kopf mit Angaben für Browser, Startbildschirm und Web-App, Schriften, Kopfleiste, Inhalt, Fuß.
+// Name, Texte und Verweise kommen aus der Sprache der Seite (lib/sprache.ts). Gibt es die Seite auch in anderen
+// Sprachen (gegenstuecke), nennt der Kopf sie (hreflang) und der Sprachschalter führt dorthin.
 import "@fontsource-variable/source-serif-4/opsz.css";
 import "@fontsource/barlow/400.css";
 import "@fontsource/barlow/400-italic.css";
@@ -13,10 +15,16 @@ import ThemaVorab from "../components/ThemaVorab.astro";
 import Neuladen from "../components/Neuladen.astro";
 import { SEITE } from "../lib/seite";
 import { pfad } from "../lib/pfad";
+import { SPRACHEN, ogGebietsschema, sprache as spracheVon, sprachPfad, type Gegenstuecke, type SprachCode } from "../lib/sprache";
 import { VORGABE } from "../lib/thema";
 import { getImage } from "astro:assets";
 
 interface Props {
+  sprache: SprachCode;
+  /** Pfad dieser Seite je Sprache, falls es sie in mehreren Sprachen gibt */
+  gegenstuecke?: Gegenstuecke;
+  /** Ziele des Sprachschalters, wo es keine Gegenstücke gibt und die Seite selbst kein Ziel ist (Fehlerseite) */
+  sprachziele?: Gegenstuecke;
   titel?: string;
   beschreibung?: string;
   art?: "website" | "article";
@@ -25,14 +33,22 @@ interface Props {
   bildtext?: string;
 }
 
-const { titel, beschreibung = SEITE.beschreibung, art = "website", bild, bildtext } = Astro.props;
+const { sprache, gegenstuecke, sprachziele = gegenstuecke, titel, bild, bildtext, art = "website" } = Astro.props;
+const angaben = spracheVon(sprache);
+const w = angaben.woerter;
+const beschreibung = Astro.props.beschreibung ?? angaben.beschreibung;
 const vorschaubild = bild ? await getImage({ src: bild, width: Math.min(1200, bild.width), format: "jpg" }) : undefined;
-const voller = titel ? `${titel} | ${SEITE.name}` : SEITE.name;
+const voller = titel ? `${titel} | ${angaben.name}` : angaben.name;
 const kanonisch = new URL(Astro.url.pathname, Astro.site);
+// Sprachangaben für Suchmaschinen und soziale Netze nur, wenn es mehr als eine Sprache gibt
+const mehrsprachig = SPRACHEN.length > 1;
+// Fassungen dieser Seite in allen Sprachen (mit ihr selbst), nur wenn es mindestens eine andere gibt
+const fassungen = Object.entries(gegenstuecke ?? {});
+const hreflang = fassungen.length > 1 ? fassungen : [];
 ---
 
 <!doctype html>
-<html lang={SEITE.sprache} data-thema={VORGABE}>
+<html lang={sprache} data-thema={VORGABE}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -40,11 +56,14 @@ const kanonisch = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={beschreibung} />
     <meta name="author" content={SEITE.autor} />
     <link rel="canonical" href={kanonisch} />
-    <meta property="og:title" content={titel ?? SEITE.name} />
+    <meta property="og:title" content={titel ?? angaben.name} />
     <meta property="og:description" content={beschreibung} />
     <meta property="og:type" content={art} />
     <meta property="og:url" content={kanonisch} />
-    <meta property="og:site_name" content={SEITE.name} />
+    <meta property="og:site_name" content={angaben.name} />
+    {mehrsprachig && <meta property="og:locale" content={ogGebietsschema(sprache)} />}
+    {hreflang.filter(([code]) => code !== sprache).map(([code]) => <meta property="og:locale:alternate" content={ogGebietsschema(code)} />)}
+    {hreflang.map(([code, weg]) => <link rel="alternate" hreflang={code} href={new URL(weg, Astro.site)} />)}
     {art === "article" && <meta property="article:author" content={SEITE.autor} />}
     {
       vorschaubild && (
@@ -62,20 +81,20 @@ const kanonisch = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/png" sizes="192x192" href={pfad("/icon-192.png")} />
     <link rel="apple-touch-icon" href={pfad("/apple-touch-icon.png")} />
     <link rel="manifest" href={pfad("/site.webmanifest")} />
-    <link rel="alternate" type="application/rss+xml" title={SEITE.name} href={pfad("/feed.xml")} />
+    <link rel="alternate" type="application/rss+xml" title={angaben.name} href={sprachPfad(sprache, "/feed.xml")} />
     <Neuladen />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content={SEITE.kurzname} />
+    <meta name="apple-mobile-web-app-title" content={angaben.kurzname} />
     <slot name="kopf" />
   </head>
   <body>
-    <a class="springe nur-vorleser" href="#inhalt">Zum Inhalt</a>
-    <Kopf />
+    <a class="springe nur-vorleser" href="#inhalt">{w.kopf.zumInhalt}</a>
+    <Kopf {sprache} ziele={sprachziele} />
     <main id="inhalt" class="rahmen rahmen-linien">
       <slot />
     </main>
-    <Fuss />
+    <Fuss {sprache} />
   </body>
 </html>
 

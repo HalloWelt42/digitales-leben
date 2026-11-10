@@ -1,27 +1,38 @@
 ---
-// Kopfleiste: Wortmarke und Hauptnavigation in Großbuchstaben. Am Telefon steht die Navigation in einer eigenen Zeile.
+// Kopfleiste: Wortmarke und Hauptnavigation in Großbuchstaben, rechts Sprach- und Themaschalter. Am Telefon steht die
+// Navigation in einer eigenen Zeile.
 import Marke from "./Marke.astro";
+import Sprachwahl from "./Sprachwahl.astro";
 import Themaschalter from "./Themaschalter.astro";
 import { NAVIGATION } from "../lib/seite";
 import { autorSeite, seitenPfad } from "../lib/seiten";
-import { istAktiv, pfad } from "../lib/pfad";
+import { istAktiv } from "../lib/pfad";
+import { sprachPfad, woerter, type Gegenstuecke, type SprachCode } from "../lib/sprache";
 
+interface Props {
+  sprache: SprachCode;
+  /** Ziele des Sprachschalters je Sprache (components/Sprachwahl.astro) */
+  ziele?: Gegenstuecke;
+}
+
+const { sprache, ziele } = Astro.props;
+const w = woerter(sprache);
 const aktuell = Astro.url.pathname;
-// die Autorenseite steht in der Navigation, sobald es sie gibt (Text aus src/content/seiten/autor.md)
-const autor = await autorSeite();
-const eintraege = [...NAVIGATION.map((e) => ({ name: e.name, href: pfad(e.weg), weg: e.weg })),
-  ...(autor ? [{ name: autor.data.titel, href: seitenPfad(autor), weg: `/${autor.id}/` }] : [])];
+// die Autorenseite steht in der Navigation, sobald es sie in der Sprache gibt (Text aus src/content/seiten)
+const autor = await autorSeite(sprache);
+const eintraege = [...NAVIGATION.map((e) => ({ name: w.navigation[e.schluessel], href: sprachPfad(sprache, e.weg), start: e.weg === "/" })),
+  ...(autor ? [{ name: autor.data.titel, href: seitenPfad(autor), start: false }] : [])];
 ---
 
 <header class="kopf">
   <div class="rahmen rahmen-linien leiste">
-    <Marke />
-    <nav aria-label="Hauptnavigation">
+    <Marke {sprache} />
+    <nav aria-label={w.kopf.hauptnavigation}>
       <ul>
         {
           eintraege.map((e) => (
             <li>
-              <a href={e.href} aria-current={istAktiv(e.weg, aktuell) ? "page" : undefined}>
+              <a href={e.href} aria-current={istAktiv(e.href, aktuell, e.start) ? "page" : undefined}>
                 {e.name}
               </a>
             </li>
@@ -29,7 +40,7 @@ const eintraege = [...NAVIGATION.map((e) => ({ name: e.name, href: pfad(e.weg), 
         }
       </ul>
     </nav>
-    <div class="schalter"><Themaschalter /></div>
+    <div class="schalter"><Sprachwahl {sprache} {ziele} /><Themaschalter {sprache} /></div>
   </div>
 </header>
 
@@ -87,17 +98,22 @@ const eintraege = [...NAVIGATION.map((e) => ({ name: e.name, href: pfad(e.weg), 
 
   .schalter {
     display: flex;
+    align-items: center;
+    gap: 1.1rem;
     margin-left: auto;
   }
 
-  /* Telefon: Marke oben, darunter die Navigation über die volle Breite in gleich breiten Feldern */
+  /* Telefon: Marke oben, darunter die Navigation über die volle Breite in gleich breiten Feldern. Marke, Sprach- und
+     Themaschalter bleiben in einer Zeile, auch bei 320 px Breite: dafür sind die Abstände dort eng. */
   @media (max-width: 559px) {
     .leiste {
+      column-gap: 0.5rem;
       padding-top: 0.5rem;
     }
 
     .schalter {
       order: 2;
+      gap: 0;
     }
 
     nav {

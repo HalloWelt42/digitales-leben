@@ -3,12 +3,15 @@
 // und .mp3, siehe lib/vorlesen.ts), und eine Leiste unter der Kopfleiste, die beim Lesen stehen bleibt. Der Ton wird
 // erst beim ersten Antippen geladen. Während die Stimme spricht, ist der gesprochene Block hervorgehoben, und die
 // Seite rollt mit (Mitlesen); wer selbst rollt, schaltet das Mitlesen ab, der Knopf "Mitlesen" holt es zurück.
+// Die Texte stehen in der Wörterdatei der Sprache (vorlesen); was das Skript selbst schreibt, kommt mit den Daten.
 import fs from "node:fs";
 import path from "node:path";
 import { VORLESEN_ORDNER } from "../lib/vorlesen-regeln.mjs";
 import type { Vorlesung } from "../lib/vorlesen";
 import { pfad } from "../lib/pfad";
 import { SEITE } from "../lib/seite";
+import { sprache as spracheVon, type SprachCode } from "../lib/sprache";
+import { fuellen } from "../lib/text";
 import lautsprecher from "@fortawesome/fontawesome-free/svgs/solid/volume-high.svg?raw";
 import spielen from "@fortawesome/fontawesome-free/svgs/solid/play.svg?raw";
 import anhalten from "@fortawesome/fontawesome-free/svgs/solid/pause.svg?raw";
@@ -19,11 +22,15 @@ import leise from "@fortawesome/fontawesome-free/svgs/solid/volume-low.svg?raw";
 import schliessen from "@fortawesome/fontawesome-free/svgs/solid/xmark.svg?raw";
 
 interface Props {
+  sprache: SprachCode;
   kennung: string;
   titel: string;
 }
 
 const { kennung, titel } = Astro.props;
+const angaben = spracheVon(Astro.props.sprache);
+const w = angaben.woerter.vorlesen;
+const gebietsschema = angaben.woerter.gebietsschema;
 const datei = path.join(process.cwd(), "public", VORLESEN_ORDNER, `${kennung}.json`);
 const v: Vorlesung | undefined = fs.existsSync(datei) ? JSON.parse(fs.readFileSync(datei, "utf-8")) : undefined;
 const daten = v && {
@@ -31,10 +38,12 @@ const daten = v && {
   quelle: pfad(`/${VORLESEN_ORDNER}/${v.datei}`),
   titel,
   autor: SEITE.autor,
-  seite: SEITE.name,
+  seite: angaben.name,
+  gebietsschema,
+  texte: { abschnittHinweis: w.abschnittHinweis, abschnittName: w.abschnittName },
 };
 const minuten = v ? Math.max(1, Math.round(v.dauer / 60)) : 0;
-const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "";
+const groesse = v ? (v.bytes / 1e6).toLocaleString(gebietsschema, { maximumFractionDigits: 1 }) : "";
 ---
 
 {
@@ -42,32 +51,32 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
     <span class="vorlesen" data-vorlesung={JSON.stringify(daten)}>
       <button type="button" class="knopf" hidden>
         <span class="symbol" set:html={lautsprecher} aria-hidden="true" />
-        <span>Vorlesen</span>
+        <span>{w.knopf}</span>
         <span class="leise">
-          {minuten} Min, {groesse} MB
+          {fuellen(w.umfang, { minuten, groesse })}
         </span>
       </button>
-      <div class="leiste" role="region" aria-label="Vorlesen" hidden>
+      <div class="leiste" role="region" aria-label={w.leiste} hidden>
         <div class="rahmen innen">
           <div class="tasten links">
-            <button type="button" class="taste zurueck" aria-label="Abschnitt zurück" set:html={zurueck} />
-            <button type="button" class="taste spielen" aria-label="Abspielen">
+            <button type="button" class="taste zurueck" aria-label={w.zurueck} set:html={zurueck} />
+            <button type="button" class="taste spielen" aria-label={w.abspielen}>
               <span class="an" set:html={spielen} />
               <span class="aus" set:html={anhalten} />
             </button>
-            <button type="button" class="taste vor" aria-label="Nächster Abschnitt" set:html={vor} />
+            <button type="button" class="taste vor" aria-label={w.vor} set:html={vor} />
           </div>
-          <input type="range" class="lauf" min="0" max={String(Math.ceil(daten.dauer))} step="1" value="0" aria-label="Stelle in der Vorlesung" />
+          <input type="range" class="lauf" min="0" max={String(Math.ceil(daten.dauer))} step="1" value="0" aria-label={w.stelle} />
           <span class="zeit">0:00</span>
-          <span class="nur-abschnitt" hidden>nur dieser Abschnitt</span>
+          <span class="nur-abschnitt" hidden>{w.nurAbschnitt}</span>
           <label class="lautstaerke" hidden>
             <span class="symbol" set:html={leise} aria-hidden="true" />
-            <input type="range" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
+            <input type="range" min="0" max="1" step="0.05" value="1" aria-label={w.lautstaerke} />
           </label>
           <div class="tasten rechts">
-            <button type="button" class="taste tempo" aria-label="Tempo">1x</button>
-            <button type="button" class="taste mitlesen" aria-pressed="true" title="Mitlesen: die Seite folgt der Stimme" set:html={mitlesen} />
-            <button type="button" class="taste schliessen" aria-label="Vorlesen beenden" set:html={schliessen} />
+            <button type="button" class="taste tempo" aria-label={w.tempo}>1x</button>
+            <button type="button" class="taste mitlesen" aria-pressed="true" title={w.mitlesen} set:html={mitlesen} />
+            <button type="button" class="taste schliessen" aria-label={w.beenden} set:html={schliessen} />
           </div>
         </div>
       </div>
@@ -77,14 +86,17 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
 }
 
 <script>
-  import { VORLESEN_ATTRIBUT } from "../lib/vorlesen-regeln.mjs";
-  import { pruefwert, type Vorlesung } from "../lib/vorlesen";
+  import { VORLESEN_ATTRIBUT, VORLESEN_HUELLE, VORLESEN_STUMM_ATTRIBUT } from "../lib/vorlesen-regeln.mjs";
+  import { pruefwert, type Abschnitt, type Vorlesung } from "../lib/vorlesen";
+  import { fuellen } from "../lib/text";
 
   interface Daten extends Vorlesung {
     quelle: string;
     titel: string;
     autor: string;
     seite: string;
+    gebietsschema: string;
+    texte: { abschnittHinweis: string; abschnittName: string };
   }
 
   const TEMPI = [1, 1.25, 1.5, 1.75, 0.75];
@@ -98,15 +110,23 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
   // Tasten, mit denen jemand selbst rollt
   const ROLLTASTEN = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
-  function block(n: number): HTMLElement | null {
+  // Stelle eines Abschnitts auf der Seite: der gesprochene Block, bei einem Vorlesetext sein stummes Element (eine
+  // Komponente steckt in einer Hülle, hervorgehoben wird die Komponente selbst)
+  function block(a: Abschnitt): HTMLElement | null {
+    if (a.element !== undefined) {
+      const el = document.querySelector<HTMLElement>(`[${VORLESEN_STUMM_ATTRIBUT}="${a.element}"]`);
+      return el?.classList.contains(VORLESEN_HUELLE) ? (el.firstElementChild as HTMLElement | null) ?? el : el;
+    }
+    const n = a.n ?? -1;
     return n < 0 ? document.querySelector("h1") : document.querySelector(`[${VORLESEN_ATTRIBUT}="${n}"]`);
   }
 
-  // Die Vorlesung gehört zu genau diesem Text: gleich viele Blöcke, jeder mit passendem Prüfwert
+  // Die Vorlesung gehört zu genau diesem Text: gleich viele Blöcke, jeder mit passendem Prüfwert, und jedes Element
+  // eines Vorlesetexts steht auf der Seite
   function passt(d: Daten): boolean {
     const bloecke = document.querySelectorAll(`[${VORLESEN_ATTRIBUT}]`).length;
-    if (bloecke !== d.abschnitte.filter((a) => a.n >= 0).length) return false;
-    return d.abschnitte.every((a) => pruefwert(block(a.n)?.textContent ?? "") === a.pruef);
+    if (bloecke !== d.abschnitte.filter((a) => a.element === undefined && (a.n ?? -1) >= 0).length) return false;
+    return d.abschnitte.every((a) => (a.element !== undefined ? !!block(a) : pruefwert(block(a)?.textContent ?? "") === a.pruef));
   }
 
   function zeit(s: number): string {
@@ -166,11 +186,11 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
     // `neu`: auch denselben Block wieder in den Blick holen (nach einem Sprung)
     const hervorheben = (i: number, neu = false) => {
       if (i === aktuell && !neu) return;
-      if (aktuell >= 0) block(d.abschnitte[aktuell].n)?.classList.remove(AKTIV);
+      if (aktuell >= 0) block(d.abschnitte[aktuell])?.classList.remove(AKTIV);
       aktuell = i;
-      const el = block(d.abschnitte[i].n);
+      const el = block(d.abschnitte[i]);
       if (!el) return;
-      if (d.abschnitte[i].n >= 0) el.classList.add(AKTIV);
+      if (d.abschnitte[i].n !== -1) el.classList.add(AKTIV);
       if (folgen) sichtbar(el);
     };
 
@@ -178,7 +198,7 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
       folgen = an;
       taste("mitlesen").setAttribute("aria-pressed", String(an));
       if (an && aktuell >= 0) {
-        const el = block(d.abschnitte[aktuell].n);
+        const el = block(d.abschnitte[aktuell]);
         if (el) sichtbar(el);
       }
     };
@@ -198,7 +218,7 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
         hervorheben(stelle(t.currentTime));
         // hat sich die Seite verschoben (Bilder, Schrift), holt der nächste Takt den Block zurück in den Blick
         if (folgen && aktuell >= 0) {
-          const el = block(d.abschnitte[aktuell].n);
+          const el = block(d.abschnitte[aktuell]);
           if (el) sichtbar(el);
         }
       });
@@ -307,12 +327,12 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
       const t = holen();
       const neu = TEMPI[(TEMPI.indexOf(t.playbackRate) + 1) % TEMPI.length];
       t.playbackRate = neu;
-      taste("tempo").textContent = `${neu.toLocaleString("de-DE")}x`;
+      taste("tempo").textContent = `${neu.toLocaleString(d.gebietsschema)}x`;
     });
     taste("schliessen").addEventListener("click", () => {
       ton?.pause();
       leiste.hidden = true;
-      if (aktuell >= 0) block(d.abschnitte[aktuell].n)?.classList.remove(AKTIV);
+      if (aktuell >= 0) block(d.abschnitte[aktuell])?.classList.remove(AKTIV);
       aktuell = -1;
     });
     lauf.addEventListener("input", () => {
@@ -324,8 +344,9 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
     // höherer Stufe
     const symbol = wurzel.querySelector<HTMLTemplateElement>(".abschnitt-symbol")!.innerHTML;
     const ueberschriften = d.abschnitte
-      .map((a) => ({ a, el: block(a.n) }))
-      .filter((x): x is { a: (typeof d.abschnitte)[number]; el: HTMLElement } => x.a.n >= 0 && !!x.el && ABSCHNITT_EBENEN.test(x.el.tagName));
+      .map((a) => ({ a, el: block(a) }))
+      .filter((x): x is { a: (typeof d.abschnitte)[number]; el: HTMLElement } =>
+        x.a.element === undefined && (x.a.n ?? -1) >= 0 && !!x.el && ABSCHNITT_EBENEN.test(x.el.tagName));
     ueberschriften.forEach(({ a, el }, i) => {
       const stufe = Number(el.tagName[1]);
       const naechste = ueberschriften.slice(i + 1).find((x) => Number(x.el.tagName[1]) <= stufe);
@@ -333,8 +354,8 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
       const k = document.createElement("button");
       k.type = "button";
       k.className = "abschnitt-vorlesen";
-      k.title = "Nur diesen Abschnitt vorlesen";
-      k.setAttribute("aria-label", `Nur den Abschnitt ${el.textContent?.trim()} vorlesen`);
+      k.title = d.texte.abschnittHinweis;
+      k.setAttribute("aria-label", fuellen(d.texte.abschnittName, { abschnitt: el.textContent?.trim() ?? "" }));
       k.innerHTML = symbol;
       k.addEventListener("click", () => {
         oeffnen();
@@ -600,6 +621,8 @@ const groesse = v ? (v.bytes / 1e6).toLocaleString("de-DE", { maximumFractionDig
 
   /* Abstand beim Mitlesen: unter Kopfleiste und Leiste (setzt der Spieler) */
   :global([data-vorlesen]),
+  :global([data-vorlesen-stumm]),
+  :global([data-vorlesen-stumm] > *),
   :global(h1) {
     scroll-margin-top: var(--vorlesen-abstand, 8rem);
   }
