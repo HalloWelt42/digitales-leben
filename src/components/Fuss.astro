@@ -1,6 +1,7 @@
 ---
 // Fuß jeder Seite: Wortmarke mit Beschreibung, Übersicht, Schlagwort-Arten und die Fassung aus version.json, alles in
-// der Sprache der Seite
+// der Sprache der Seite. Daneben GitHub, Sterne und Kaffeekasse: Baustein des Appkerns für öffentliche Seiten, der
+// Ablauf für GitHub Pages legt ihn dazu.
 import Marke from "./Marke.astro";
 import { NAVIGATION } from "../lib/seite";
 import { SCHLAGWORT_ARTEN } from "../lib/aufbau";
@@ -46,7 +47,10 @@ const w = angaben.woerter;
         </ul>
       </nav>
     </div>
-    <p class="angabe angabe-gross unten">{fuellen(w.fuss.fassung, { fassung: FASSUNG })}</p>
+    <div class="unten">
+      <p class="angabe angabe-gross">{fuellen(w.fuss.fassung, { fassung: FASSUNG })}</p>
+      <seiten-fuss />
+    </div>
   </div>
 </footer>
 
@@ -118,8 +122,20 @@ const w = angaben.woerter;
   }
 
   .unten {
-    margin: 0;
-    padding-block: 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-block: 0.4rem;
     border-top: 1px solid var(--linie-zart);
+  }
+
+  .unten p {
+    margin: 0;
+  }
+
+  seiten-fuss {
+    color: var(--text-leise);
   }
 </style>

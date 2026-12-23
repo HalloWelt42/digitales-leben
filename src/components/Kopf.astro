@@ -1,6 +1,7 @@
 ---
-// Kopfleiste: Wortmarke und Hauptnavigation in Großbuchstaben, rechts Sprach- und Themaschalter. Am Telefon steht die
-// Navigation in einer eigenen Zeile.
+// Kopfleiste: Wortmarke und Hauptnavigation in Großbuchstaben, rechts Sprachschalter, Teilen und Themaschalter.
+// Teilen ist der Baustein des Appkerns für öffentliche Seiten, der Ablauf für GitHub Pages legt ihn dazu. Am Telefon
+// steht die Navigation in einer eigenen Zeile.
 import Marke from "./Marke.astro";
 import Sprachwahl from "./Sprachwahl.astro";
 import Themaschalter from "./Themaschalter.astro";
@@ -40,7 +41,7 @@ const eintraege = [...NAVIGATION.map((e) => ({ name: w.navigation[e.schluessel],
         }
       </ul>
     </nav>
-    <div class="schalter"><Sprachwahl {sprache} {ziele} /><Themaschalter {sprache} /></div>
+    <div class="schalter"><Sprachwahl {sprache} {ziele} /><seiten-teilen /><Themaschalter {sprache} /></div>
   </div>
 </header>
 
@@ -103,6 +104,21 @@ const eintraege = [...NAVIGATION.map((e) => ({ name: w.navigation[e.schluessel],
     margin-left: auto;
   }
 
+  /* wie der Themaschalter daneben */
+  seiten-teilen {
+    margin-right: -1.1rem;
+    color: var(--text-leise);
+  }
+
+  seiten-teilen::part(taste) {
+    border-radius: 50%;
+  }
+
+  seiten-teilen::part(taste):hover {
+    background: var(--linie-zart);
+    color: var(--text-stark);
+  }
+
   /* Telefon: Marke oben, darunter die Navigation über die volle Breite in gleich breiten Feldern. Marke, Sprach- und
      Themaschalter bleiben in einer Zeile, auch bei 320 px Breite: dafür sind die Abstände dort eng. */
   @media (max-width: 559px) {
@@ -114,6 +130,10 @@ const eintraege = [...NAVIGATION.map((e) => ({ name: w.navigation[e.schluessel],
     .schalter {
       order: 2;
       gap: 0;
+    }
+
+    seiten-teilen {
+      margin-right: 0;
     }
 
     nav {

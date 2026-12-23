@@ -6,6 +6,9 @@ name: Seite bauen und veröffentlichen
 on:
   push:
     branches: [main, vorlesen]
+  # täglich, damit die Zahl der Sterne stimmt
+  schedule:
+    - cron: "51 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -40,6 +43,11 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      # Fußzeile und Teilen, gemeinsam mit allen öffentlichen Seiten
+      - uses: HalloWelt42/appkern/oberflaeche/oeffentlich@oeffentlich-1
+        with:
+          ordner: dist
+          name: Digitales Leben
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
